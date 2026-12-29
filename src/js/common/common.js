@@ -120,6 +120,17 @@ export function fragmentFromTemplateLike(templateLike) {
         val.forEach((item) => insertValue(item));
         return;
       }
+      // Nested tagged templates (Lit TemplateResult or PDS template-like objects),
+      // e.g. the array produced by `items.map((i) => html`...`)`, render as markup
+      // instead of being stringified to "[object Object]".
+      if (
+        typeof val === "object" &&
+        Array.isArray(val.strings) &&
+        Array.isArray(val.values)
+      ) {
+        parent.insertBefore(fragmentFromTemplateLike(val), markerNode);
+        return;
+      }
       parent.insertBefore(document.createTextNode(String(val)), markerNode);
     };
 
